@@ -146,7 +146,7 @@
   <header class="site wrap">
     <div class="brand">
       <h1>山东演出汇总</h1>
-      <span>演唱会 · 音乐节 · 话剧 · 脱口秀 · 音乐会</span>
+      <span>LIVEHOUSE · 音乐节</span>
     </div>
     <button class="admin-entry" id="adminEntry">后台登录</button>
   </header>
@@ -157,11 +157,11 @@
       <div class="slides" id="slides">
         <div class="slide s1">
           <h2>山东演出季，一站汇总</h2>
-          <p>演唱会、音乐节、话剧、脱口秀、音乐会，按城市整理，场次持续更新。</p>
+          <p>LIVEHOUSE、音乐节，按城市整理，场次持续更新。</p>
         </div>
         <div class="slide s2">
           <h2>济南 · 青岛 双城场次</h2>
-          <p>省会与海滨城市的 Livehouse、大剧院与喜剧社演出，分区查看。</p>
+          <p>省会与海滨城市的 LIVEHOUSE 与音乐节演出，分区查看。</p>
         </div>
         <div class="slide s3">
           <h2>其他城市：烟台 潍坊 淄博 临沂 泰安 威海</h2>
@@ -184,12 +184,10 @@
           </div>
           <div class="field">
             <label>类型标签</label>
-            <input id="fCategory" list="catList" placeholder="演唱会 / 话剧 / 脱口秀">
-            <datalist id="catList">
-              <option value="演唱会"></option><option value="音乐节"></option>
-              <option value="话剧"></option><option value="脱口秀"></option>
-              <option value="音乐会"></option><option value="音乐剧"></option>
-            </datalist>
+            <select id="fCategory">
+              <option value="LIVEHOUSE">LIVEHOUSE</option>
+              <option value="音乐节">音乐节</option>
+            </select>
           </div>
         </div>
         <div class="row2">
@@ -281,16 +279,13 @@
     const ADMIN_PWD = "admin123";
 
     // 本地兜底示例数据（仓库 data.json 不可达时使用）
+    const ALLOWED_CATEGORIES = ["LIVEHOUSE", "音乐节"];
+
     const SEED = {
       events: [
-        { id: "evt-001", title: "摇滚之夜 Livehouse", city: "济南", date: "2026-12-12", venue: "济南 Caper Livehouse", price: "¥120–180", category: "演唱会", link: "" },
+        { id: "evt-001", title: "摇滚之夜 LIVEHOUSE", city: "济南", date: "2026-12-12", venue: "济南 Caper Livehouse", price: "¥120–180", category: "LIVEHOUSE", link: "" },
         { id: "evt-002", title: "城市音乐节", city: "青岛", date: "2026-12-20", venue: "青岛金沙滩音乐广场", price: "¥280–480", category: "音乐节", link: "" },
-        { id: "evt-003", title: "话剧《茶馆》", city: "淄博", date: "2026-12-15", venue: "淄博大剧院", price: "¥80–280", category: "话剧", link: "" },
-        { id: "evt-004", title: "脱口秀专场", city: "烟台", date: "2026-12-18", venue: "烟台笑场俱乐部", price: "¥60–100", category: "脱口秀", link: "" },
-        { id: "evt-005", title: "钢琴独奏会", city: "潍坊", date: "2026-12-22", venue: "潍坊大剧院", price: "¥100–220", category: "音乐会", link: "" },
-        { id: "evt-006", title: "脱口秀开放麦", city: "青岛", date: "2026-12-11", venue: "青岛台东喜剧社", price: "¥50", category: "脱口秀", link: "" },
-        { id: "evt-007", title: "儿童音乐剧《星愿》", city: "济南", date: "2026-12-25", venue: "山东省会大剧院", price: "¥90–160", category: "音乐剧", link: "" },
-        { id: "evt-008", title: "乐队巡演临沂站", city: "临沂", date: "2026-12-28", venue: "临沂橙 Livehouse", price: "¥90–150", category: "演唱会", link: "" }
+        { id: "evt-003", title: "乐队巡演临沂站", city: "临沂", date: "2026-12-28", venue: "临沂橙 Livehouse", price: "¥90–150", category: "LIVEHOUSE", link: "" }
       ]
     };
 
@@ -325,7 +320,7 @@
     }
 
     function render() {
-      const list = events.filter(ev => matchTab(ev, currentTab));
+      const list = events.filter(ev => ALLOWED_CATEGORIES.includes(ev.category) && matchTab(ev, currentTab));
       if (!list.length) {
         grid.innerHTML = '<p class="empty">该城市暂无演出，可在后台添加。</p>';
         return;
