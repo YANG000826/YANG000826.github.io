@@ -3,53 +3,520 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My GitHub Pages</title>
+  <title>山东演出汇总</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23182026'/%3E%3Cpath d='M10 22V10l12 6-12 6z' fill='%23e8a33d'/%3E%3C/svg%3E">
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --text: #e8eaed;
-      --muted: #9aa0a6;
-      --accent: #4f8cff;
+      --bg: #101418;
+      --panel: #182026;
+      --panel-2: #1f2830;
+      --line: #2a343c;
+      --text: #eceff1;
+      --muted: #9aa7ad;
+      --accent: #e8a33d;
+      --accent-2: #3d8b86;
+      --danger: #d96a5f;
+      --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-      padding: 24px;
+      line-height: 1.6;
+      min-height: 100vh;
     }
-    main {
-      width: 100%;
-      max-width: 560px;
-      background: var(--card);
-      border: 1px solid #262a33;
-      border-radius: 16px;
-      padding: 40px 32px;
-      text-align: center;
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* ===== 顶部导航 ===== */
+    header.site {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px;
     }
-    h1 { font-size: 28px; margin-bottom: 12px; }
-    p { color: var(--muted); font-size: 15px; line-height: 1.7; }
-    .badge {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(79, 140, 255, 0.14);
-      color: var(--accent);
-      font-size: 13px;
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 20px; letter-spacing: 1px; }
+    .brand span { color: var(--muted); font-size: 13px; }
+    .admin-entry {
+      background: none; border: 1px solid var(--line); color: var(--muted);
+      border-radius: 999px; padding: 7px 15px; font-size: 13px; cursor: pointer;
     }
+    .admin-entry:hover { color: var(--text); border-color: var(--muted); }
+
+    /* ===== Banner 轮播 ===== */
+    .banner { position: relative; border-radius: var(--radius); overflow: hidden; margin-bottom: 28px; }
+    .slides { display: flex; transition: transform .5s ease; }
+    .slide {
+      min-width: 100%; min-height: 220px;
+      display: flex; flex-direction: column; justify-content: center; gap: 10px;
+      padding: 36px 32px;
+    }
+    .slide h2 { font-size: 26px; line-height: 1.35; max-width: 620px; }
+    .slide p { color: rgba(236,239,241,.82); max-width: 520px; font-size: 15px; }
+    .slide.s1 { background: linear-gradient(120deg, #1b2a33, #27434a); }
+    .slide.s2 { background: linear-gradient(120deg, #2a2418, #4a3a1f); }
+    .slide.s3 { background: linear-gradient(120deg, #1c2630, #26364a); }
+    .banner-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+      background: rgba(16,20,24,.55); color: #fff; font-size: 18px; line-height: 1;
+    }
+    .banner-arrow.prev { left: 14px; }
+    .banner-arrow.next { right: 14px; }
+    .dots { position: absolute; bottom: 14px; left: 32px; display: flex; gap: 8px; }
+    .dots button { width: 8px; height: 8px; border-radius: 50%; border: none; background: rgba(255,255,255,.35); cursor: pointer; padding: 0; }
+    .dots button.on { background: var(--accent); }
+
+    /* ===== 分类标签 ===== */
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .tabs button {
+      background: var(--panel); border: 1px solid var(--line); color: var(--muted);
+      border-radius: 999px; padding: 9px 18px; font-size: 14px; cursor: pointer;
+    }
+    .tabs button.on { background: var(--accent); border-color: var(--accent); color: #16130a; font-weight: 600; }
+
+    /* ===== 演出卡片 ===== */
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; padding-bottom: 48px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tag { font-size: 12px; color: var(--accent-2); border: 1px solid rgba(61,139,134,.4); border-radius: 6px; padding: 3px 9px; }
+    .city { font-size: 12px; color: var(--muted); }
+    .city b { color: var(--accent); font-weight: 600; }
+    .card h3 { font-size: 17px; line-height: 1.4; }
+    .meta { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+    .card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .price { color: var(--accent); font-weight: 600; font-size: 15px; }
+    .link-btn { font-size: 13px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 1px; }
+    .empty { color: var(--muted); text-align: center; padding: 60px 0; }
+    .del-btn { background: none; border: none; color: var(--danger); font-size: 12px; cursor: pointer; padding: 0; }
+
+    /* ===== 弹层 / 后台 ===== */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(8,11,13,.72);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 30;
+    }
+    .overlay.show { display: flex; }
+    .panel {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
+      width: 100%; max-width: 480px; padding: 26px;
+    }
+    .panel h3 { margin-bottom: 16px; font-size: 18px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+      color: var(--text); padding: 10px 12px; font-size: 16px; font-family: inherit;
+    }
+    .field textarea { resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn {
+      background: var(--accent); color: #16130a; border: none; border-radius: 9px;
+      padding: 11px 16px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%;
+    }
+    .btn.ghost { background: none; border: 1px solid var(--line); color: var(--muted); font-weight: 400; }
+    .panel-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .err { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 8px; }
+    .note { color: var(--muted); font-size: 12px; margin-top: 10px; line-height: 1.6; }
+
+    /* 后台面板（页面内） */
+    .admin-box {
+      background: var(--panel-2); border: 1px dashed var(--line); border-radius: var(--radius);
+      padding: 22px; margin-bottom: 24px; display: none;
+    }
+    .admin-box.show { display: block; }
+    .admin-box h3 { margin-bottom: 14px; }
+    .status { font-size: 13px; min-height: 18px; margin-top: 10px; color: var(--muted); }
+    .status.ok { color: var(--accent-2); }
+    .status.bad { color: var(--danger); }
+
+    @media (max-width: 560px) {
+      .brand h1 { font-size: 18px; }
+      .brand span { display: none; }
+      .slide { padding: 28px 22px; min-height: 190px; }
+      .slide h2 { font-size: 21px; }
+    }
+    footer { color: var(--muted); font-size: 12px; text-align: center; padding: 24px 0 36px; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Hello, GitHub Pages</h1>
-    <p>这是你的 GitHub Pages 起步首页。后续可以把这里替换成个人主页、作品展示或项目介绍。</p>
-    <span class="badge">站点已上线</span>
+  <header class="site wrap">
+    <div class="brand">
+      <h1>山东演出汇总</h1>
+      <span>演唱会 · 音乐节 · 话剧 · 脱口秀 · 音乐会</span>
+    </div>
+    <button class="admin-entry" id="adminEntry">后台登录</button>
+  </header>
+
+  <main class="wrap">
+    <!-- Banner 轮播 -->
+    <section class="banner" id="banner">
+      <div class="slides" id="slides">
+        <div class="slide s1">
+          <h2>山东演出季，一站汇总</h2>
+          <p>演唱会、音乐节、话剧、脱口秀、音乐会，按城市整理，场次持续更新。</p>
+        </div>
+        <div class="slide s2">
+          <h2>济南 · 青岛 双城场次</h2>
+          <p>省会与海滨城市的 Livehouse、大剧院与喜剧社演出，分区查看。</p>
+        </div>
+        <div class="slide s3">
+          <h2>其他城市：烟台 潍坊 淄博 临沂 泰安 威海</h2>
+          <p>省内其余城市的演出条目会标注具体城市，方便就近选择。</p>
+        </div>
+      </div>
+      <button class="banner-arrow prev" id="prevBtn" aria-label="上一张">‹</button>
+      <button class="banner-arrow next" id="nextBtn" aria-label="下一张">›</button>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- 后台管理（登录后显示） -->
+    <section class="admin-box" id="adminBox">
+      <h3>演出后台</h3>
+      <form id="eventForm">
+        <div class="row2">
+          <div class="field">
+            <label>演出名称</label>
+            <input id="fTitle" required placeholder="如：乐队巡演济南站">
+          </div>
+          <div class="field">
+            <label>类型标签</label>
+            <input id="fCategory" list="catList" placeholder="演唱会 / 话剧 / 脱口秀">
+            <datalist id="catList">
+              <option value="演唱会"></option><option value="音乐节"></option>
+              <option value="话剧"></option><option value="脱口秀"></option>
+              <option value="音乐会"></option><option value="音乐剧"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>城市</label>
+            <input id="fCity" list="cityList" required placeholder="选择或输入城市">
+            <datalist id="cityList">
+              <option value="济南"></option><option value="青岛"></option>
+              <option value="烟台"></option><option value="潍坊"></option><option value="淄博"></option>
+              <option value="济宁"></option><option value="临沂"></option><option value="泰安"></option>
+              <option value="威海"></option><option value="德州"></option><option value="聊城"></option>
+              <option value="菏泽"></option><option value="滨州"></option><option value="东营"></option>
+              <option value="日照"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>日期</label>
+            <input id="fDate" type="date" required>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>场馆</label>
+            <input id="fVenue" required placeholder="如：山东省会大剧院">
+          </div>
+          <div class="field">
+            <label>票价</label>
+            <input id="fPrice" placeholder="如：¥120–180">
+          </div>
+        </div>
+        <div class="field">
+          <label>购票链接（可选）</label>
+          <input id="fLink" type="url" placeholder="https://...">
+        </div>
+        <div class="field">
+          <label>GitHub 访问令牌（用于把演出同步到仓库 data.json；只保存在本机浏览器）</label>
+          <input id="fToken" type="password" placeholder="ghp_... 或 fine-grained token">
+        </div>
+        <div class="panel-actions">
+          <button type="submit" class="btn">保存并同步演出</button>
+          <button type="button" class="btn ghost" id="reloadBtn">从仓库重新加载</button>
+          <button type="button" class="btn ghost" id="logoutBtn">退出后台</button>
+        </div>
+        <div class="status" id="adminStatus"></div>
+      </form>
+    </section>
+
+    <!-- 分类 -->
+    <nav class="tabs" id="tabs">
+      <button data-tab="jinan" class="on">济南</button>
+      <button data-tab="qingdao">青岛</button>
+      <button data-tab="other">其他城市</button>
+    </nav>
+
+    <!-- 演出列表 -->
+    <section class="grid" id="grid"></section>
   </main>
+
+  <footer>数据来源：仓库 data.json · 示例场次可在后台替换</footer>
+
+  <!-- 登录弹层 -->
+  <div class="overlay" id="loginOverlay">
+    <div class="panel">
+      <h3>后台登录</h3>
+      <form id="loginForm">
+        <div class="field">
+          <label>管理员密码</label>
+          <input id="pwdInput" type="password" required autocomplete="current-password">
+        </div>
+        <div class="panel-actions">
+          <button type="submit" class="btn">登录</button>
+          <button type="button" class="btn ghost" id="cancelLogin">取消</button>
+        </div>
+        <div class="err" id="loginErr"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ===== 仓库配置（与已部署的 GitHub Pages 仓库一致）=====
+    const REPO = {
+      owner: "YANG000826",
+      repo: "YANG000826.github.io",
+      path: "data.json",
+      branch: "main"
+    };
+    const RAW_URL = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/${REPO.path}`;
+    const API_URL = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
+    const ADMIN_PWD = "admin123";
+
+    // 本地兜底示例数据（仓库 data.json 不可达时使用）
+    const SEED = {
+      events: [
+        { id: "evt-001", title: "摇滚之夜 Livehouse", city: "济南", date: "2026-12-12", venue: "济南 Caper Livehouse", price: "¥120–180", category: "演唱会", link: "" },
+        { id: "evt-002", title: "城市音乐节", city: "青岛", date: "2026-12-20", venue: "青岛金沙滩音乐广场", price: "¥280–480", category: "音乐节", link: "" },
+        { id: "evt-003", title: "话剧《茶馆》", city: "淄博", date: "2026-12-15", venue: "淄博大剧院", price: "¥80–280", category: "话剧", link: "" },
+        { id: "evt-004", title: "脱口秀专场", city: "烟台", date: "2026-12-18", venue: "烟台笑场俱乐部", price: "¥60–100", category: "脱口秀", link: "" },
+        { id: "evt-005", title: "钢琴独奏会", city: "潍坊", date: "2026-12-22", venue: "潍坊大剧院", price: "¥100–220", category: "音乐会", link: "" },
+        { id: "evt-006", title: "脱口秀开放麦", city: "青岛", date: "2026-12-11", venue: "青岛台东喜剧社", price: "¥50", category: "脱口秀", link: "" },
+        { id: "evt-007", title: "儿童音乐剧《星愿》", city: "济南", date: "2026-12-25", venue: "山东省会大剧院", price: "¥90–160", category: "音乐剧", link: "" },
+        { id: "evt-008", title: "乐队巡演临沂站", city: "临沂", date: "2026-12-28", venue: "临沂橙 Livehouse", price: "¥90–150", category: "演唱会", link: "" }
+      ]
+    };
+
+    let events = SEED.events.slice();
+    let currentTab = "jinan";
+    let isAdmin = localStorage.getItem("sd_admin") === "1";
+
+    const $ = (id) => document.getElementById(id);
+    const grid = $("grid");
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // ===== 数据加载 =====
+    async function loadEvents() {
+      try {
+        const res = await fetch(RAW_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("data.json 不可达");
+        const data = await res.json();
+        if (Array.isArray(data.events)) events = data.events;
+      } catch (e) {
+        // 仓库 data.json 不可达时保留内置示例
+      }
+      render();
+    }
+
+    function matchTab(ev, tab) {
+      if (tab === "jinan") return ev.city === "济南";
+      if (tab === "qingdao") return ev.city === "青岛";
+      return ev.city !== "济南" && ev.city !== "青岛";
+    }
+
+    function render() {
+      const list = events.filter(ev => matchTab(ev, currentTab));
+      if (!list.length) {
+        grid.innerHTML = '<p class="empty">该城市暂无演出，可在后台添加。</p>';
+        return;
+      }
+      grid.innerHTML = list.map(ev => `
+        <article class="card">
+          <div class="card-top">
+            <span class="tag">${esc(ev.category || "演出")}</span>
+            <span class="city">${currentTab === "other" ? "城市 · <b>" + esc(ev.city) + "</b>" : esc(ev.city)}</span>
+          </div>
+          <h3>${esc(ev.title)}</h3>
+          <div class="meta">
+            <span>${esc(ev.date)}</span>
+            <span>${esc(ev.venue)}</span>
+          </div>
+          <div class="card-foot">
+            <span class="price">${esc(ev.price || "待公布")}</span>
+            ${ev.link ? `<a class="link-btn" href="${esc(ev.link)}" target="_blank" rel="noopener">购票详情</a>` : ""}
+            ${isAdmin ? `<button class="del-btn" data-id="${esc(ev.id)}">删除</button>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // ===== 分类切换 =====
+    $("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tab]");
+      if (!btn) return;
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b === btn));
+      render();
+    });
+
+    // ===== Banner 轮播 =====
+    const slidesBox = $("slides");
+    const slideCount = slidesBox.children.length;
+    let cur = 0;
+    const dotsBox = $("dots");
+    for (let i = 0; i < slideCount; i++) {
+      const d = document.createElement("button");
+      d.addEventListener("click", () => go(i));
+      dotsBox.appendChild(d);
+    }
+    function go(i) {
+      cur = (i + slideCount) % slideCount;
+      slidesBox.style.transform = `translateX(-${cur * 100}%)`;
+      [...dotsBox.children].forEach((d, idx) => d.classList.toggle("on", idx === cur));
+    }
+    $("prevBtn").addEventListener("click", () => go(cur - 1));
+    $("nextBtn").addEventListener("click", () => go(cur + 1));
+    go(0);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion) {
+      let timer = setInterval(() => go(cur + 1), 5000);
+      const banner = $("banner");
+      banner.addEventListener("mouseenter", () => clearInterval(timer));
+      banner.addEventListener("mouseleave", () => { timer = setInterval(() => go(cur + 1), 5000); });
+    }
+
+    // ===== 后台登录 / 登出 =====
+    function refreshAdminUI() {
+      $("adminBox").classList.toggle("show", isAdmin);
+      $("adminEntry").textContent = isAdmin ? "后台管理中" : "后台登录";
+      if (isAdmin) $("fToken").value = localStorage.getItem("sd_token") || "";
+      render();
+    }
+
+    $("adminEntry").addEventListener("click", () => {
+      if (isAdmin) { $("adminBox").scrollIntoView({ behavior: "smooth" }); return; }
+      $("loginOverlay").classList.add("show");
+      $("pwdInput").focus();
+    });
+    $("cancelLogin").addEventListener("click", () => { $("loginOverlay").classList.remove("show"); $("loginErr").textContent = ""; });
+
+    $("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if ($("pwdInput").value === ADMIN_PWD) {
+        isAdmin = true;
+        localStorage.setItem("sd_admin", "1");
+        $("loginOverlay").classList.remove("show");
+        $("pwdInput").value = "";
+        refreshAdminUI();
+        $("adminBox").scrollIntoView({ behavior: "smooth" });
+      } else {
+        $("loginErr").textContent = "密码不正确";
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      isAdmin = false;
+      localStorage.removeItem("sd_admin");
+      refreshAdminUI();
+    });
+
+    // ===== 保存 / 同步到 GitHub =====
+    function setStatus(msg, ok) {
+      const st = $("adminStatus");
+      st.textContent = msg;
+      st.className = "status " + (ok ? "ok" : ok === false ? "bad" : "");
+    }
+
+    function downloadJson(payload) {
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    async function commitToGitHub(payload) {
+      const token = localStorage.getItem("sd_token");
+      if (!token) throw new Error("未配置令牌");
+      // 取当前文件 sha
+      const getRes = await fetch(API_URL, { headers: { Authorization: `token ${token}` } });
+      if (!getRes.ok) throw new Error("读取仓库失败（检查令牌权限）");
+      const meta = await getRes.json();
+      const sha = meta.sha;
+      const content = btoa(unescape(encodeURIComponent(payload)));
+      const putRes = await fetch(API_URL, {
+        method: "PUT",
+        headers: {
+          Authorization: `token ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "更新演出列表",
+          content,
+          sha,
+          branch: REPO.branch
+        })
+      });
+      if (!putRes.ok) throw new Error("提交失败（检查令牌 Contents 写入权限）");
+    }
+
+    $("eventForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ev = {
+        id: "evt-" + Date.now(),
+        title: $("fTitle").value.trim(),
+        city: $("fCity").value.trim(),
+        date: $("fDate").value,
+        venue: $("fVenue").value.trim(),
+        price: $("fPrice").value.trim(),
+        category: $("fCategory").value.trim(),
+        link: $("fLink").value.trim()
+      };
+      if (!ev.title || !ev.city || !ev.date || !ev.venue) {
+        setStatus("请填写名称、城市、日期、场馆", false);
+        return;
+      }
+      events.push(ev);
+      const payload = JSON.stringify({ events }, null, 2);
+      localStorage.setItem("sd_token", $("fToken").value.trim());
+      try {
+        setStatus("正在同步到 GitHub…");
+        await commitToGitHub(payload);
+        setStatus("已保存并同步到仓库 data.json", true);
+        e.target.reset();
+        refreshAdminUI();
+      } catch (err) {
+        downloadJson(payload);
+        setStatus("同步失败：" + err.message + "；已下载 data.json，请手动上传到仓库根目录", false);
+      }
+    });
+
+    $("reloadBtn").addEventListener("click", async () => {
+      await loadEvents();
+      setStatus("已从仓库重新加载", true);
+    });
+
+    // 删除（仅后台）
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".del-btn");
+      if (!btn || !isAdmin) return;
+      const id = btn.dataset.id;
+      events = events.filter(ev => ev.id !== id);
+      const payload = JSON.stringify({ events }, null, 2);
+      localStorage.setItem("sd_token", $("fToken").value.trim());
+      commitToGitHub(payload).then(() => {
+        setStatus("已删除并同步", true);
+        render();
+      }).catch(err => {
+        downloadJson(payload);
+        setStatus("删除后同步失败：" + err.message + "；已下载 data.json", false);
+        render();
+      });
+    });
+
+    refreshAdminUI();
+    loadEvents();
+  </script>
 </body>
 </html>

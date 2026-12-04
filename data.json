@@ -1,0 +1,84 @@
+{
+  "events": [
+    {
+      "id": "evt-001",
+      "title": "摇滚之夜 Livehouse",
+      "city": "济南",
+      "date": "2026-12-12",
+      "venue": "济南 Caper Livehouse",
+      "price": "¥120–180",
+      "category": "演唱会",
+      "link": ""
+    },
+    {
+      "id": "evt-002",
+      "title": "城市音乐节",
+      "city": "青岛",
+      "date": "2026-12-20",
+      "venue": "青岛金沙滩音乐广场",
+      "price": "¥280–480",
+      "category": "音乐节",
+      "link": ""
+    },
+    {
+      "id": "evt-003",
+      "title": "话剧《茶馆》",
+      "city": "淄博",
+      "date": "2026-12-15",
+      "venue": "淄博大剧院",
+      "price": "¥80–280",
+      "category": "话剧",
+      "link": ""
+    },
+    {
+      "id": "evt-004",
+      "title": "脱口秀专场",
+      "city": "烟台",
+      "date": "2026-12-18",
+      "venue": "烟台笑场俱乐部",
+      "price": "¥60–100",
+      "category": "脱口秀",
+      "link": ""
+    },
+    {
+      "id": "evt-005",
+      "title": "钢琴独奏会",
+      "city": "潍坊",
+      "date": "2026-12-22",
+      "venue": "潍坊大剧院",
+      "price": "¥100–220",
+      "category": "音乐会",
+      "link": ""
+    },
+    {
+      "id": "evt-006",
+      "title": "脱口秀开放麦",
+      "city": "青岛",
+      "date": "2026-12-11",
+      "venue": "青岛台东喜剧社",
+      "price": "¥50",
+      "category": "脱口秀",
+      "link": ""
+    },
+    {
+      "id": "evt-007",
+      "title": "儿童音乐剧《星愿》",
+      "city": "济南",
+      "date": "2026-12-25",
+      "venue": "山东省会大剧院",
+      "price": "¥90–160",
+      "category": "音乐剧",
+      "link": ""
+    },
+    {
+      "id": "evt-008",
+      "title": "乐队巡演临沂站",
+      "city": "临沂",
+      "date": "2026-12-28",
+      "venue": "临沂橙 Livehouse",
+      "price": "¥90–150",
+      "category": "演唱会",
+      "link": ""
+    }
+  ]
+}
