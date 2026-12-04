@@ -252,6 +252,10 @@
           <label>GitHub 访问令牌（用于把演出同步到仓库 data.json；只保存在本机浏览器）</label>
           <input id="fToken" type="password" placeholder="ghp_... 或 fine-grained token">
         </div>
+        <div class="field">
+          <label>自建代理地址（可选：自己的 Cloudflare Worker / Vercel 等，用于稳定解析秀动）</label>
+          <input id="fProxy" placeholder="https://your-worker.workers.dev/?url=">
+        </div>
         <div class="panel-actions">
           <button type="submit" class="btn">保存并同步演出</button>
           <button type="button" class="btn ghost" id="reloadBtn">从仓库重新加载</button>
@@ -411,7 +415,10 @@
     function refreshAdminUI() {
       $("adminBox").classList.toggle("show", isAdmin);
       $("adminEntry").textContent = isAdmin ? "后台管理中" : "后台登录";
-      if (isAdmin) $("fToken").value = localStorage.getItem("sd_token") || "";
+      if (isAdmin) {
+        $("fToken").value = localStorage.getItem("sd_token") || "";
+        $("fProxy").value = localStorage.getItem("sd_proxy") || "";
+      }
       render();
     }
 
@@ -488,12 +495,18 @@
       const m = String(url || "").match(/\/event\/(\d+)/);
       return m ? m[1] : null;
     }
-    const SS_PROXIES = [
+    const SS_DEFAULT_PROXIES = [
       u => u,
       u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
       u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
-      u => "https://corsproxy.io/?url=" + encodeURIComponent(u)
+      u => "https://test.cors.workers.dev/?" + encodeURIComponent(u)
     ];
+    function ssProxyList() {
+      const cp = (localStorage.getItem("sd_proxy") || "").trim();
+      const list = [];
+      if (cp) list.push(u => cp + encodeURIComponent(u));
+      return list.concat(SS_DEFAULT_PROXIES);
+    }
     function ssPick(html, re) {
       const m = html.match(re);
       return m ? m[1].replace(/\\u002F/g, "/").replace(/&amp;/g, "&").trim() : "";
@@ -511,13 +524,15 @@
     }
     async function fetchSs(target) {
       let lastErr = null;
-      for (const build of SS_PROXIES) {
+      for (const build of ssProxyList()) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6000);
         try {
-          const r = await fetch(build(target), { cache: "no-store" });
+          const r = await fetch(build(target), { cache: "no-store", signal: ctrl.signal });
           if (!r.ok) continue;
           const t = await r.text();
           if (t && t.includes("showstart")) return t;
-        } catch (e) { lastErr = e; }
+        } catch (e) { lastErr = e; } finally { clearTimeout(timer); }
       }
       throw lastErr || new Error("无法读取秀动页面");
     }
@@ -565,6 +580,7 @@
       events.push(ev);
       const payload = JSON.stringify({ events }, null, 2);
       localStorage.setItem("sd_token", $("fToken").value.trim());
+      localStorage.setItem("sd_proxy", $("fProxy").value.trim());
       try {
         setStatus("正在同步到 GitHub…");
         await commitToGitHub(payload);
