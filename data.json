@@ -8,7 +8,8 @@
       "venue": "济南 Caper Livehouse",
       "price": "¥120–180",
       "category": "LIVEHOUSE",
-      "link": ""
+      "link": "",
+      "poster": ""
     },
     {
       "id": "evt-002",
@@ -18,7 +19,8 @@
       "venue": "青岛金沙滩音乐广场",
       "price": "¥280–480",
       "category": "音乐节",
-      "link": ""
+      "link": "",
+      "poster": ""
     },
     {
       "id": "evt-003",
@@ -28,7 +30,8 @@
       "venue": "临沂橙 Livehouse",
       "price": "¥90–150",
       "category": "LIVEHOUSE",
-      "link": ""
+      "link": "",
+      "poster": ""
     }
   ]
 }

@@ -86,6 +86,14 @@
     .tag { font-size: 12px; color: var(--accent-2); border: 1px solid rgba(61,139,134,.4); border-radius: 6px; padding: 3px 9px; }
     .city { font-size: 12px; color: var(--muted); }
     .city b { color: var(--accent); font-weight: 600; }
+    .card-poster {
+      width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px;
+      background: var(--panel-2);
+    }
+    .card-poster.ph {
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 13px; letter-spacing: 2px;
+    }
     .card h3 { font-size: 17px; line-height: 1.4; }
     .meta { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
     .card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -112,6 +120,12 @@
       color: var(--text); padding: 10px 12px; font-size: 16px; font-family: inherit;
     }
     .field textarea { resize: vertical; }
+    .parse-row { display: flex; gap: 10px; }
+    .parse-row input { flex: 1; }
+    .parse-row .btn { width: auto; white-space: nowrap; }
+    .poster-preview { margin-top: 10px; }
+    .poster-preview img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; }
+    .poster-preview .ph { color: var(--muted); font-size: 12px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .btn {
       background: var(--accent); color: #16130a; border: none; border-radius: 9px;
@@ -177,6 +191,14 @@
     <section class="admin-box" id="adminBox">
       <h3>演出后台</h3>
       <form id="eventForm">
+        <div class="field">
+          <label>秀动演出链接（粘贴后自动解析信息与海报）</label>
+          <div class="parse-row">
+            <input id="fShowstart" placeholder="https://www.showstart.com/event/302220">
+            <button type="button" class="btn ghost" id="parseBtn">解析</button>
+          </div>
+          <div class="poster-preview" id="posterPreview"><span class="ph">解析成功后在此显示海报</span></div>
+        </div>
         <div class="row2">
           <div class="field">
             <label>演出名称</label>
@@ -204,8 +226,8 @@
             </datalist>
           </div>
           <div class="field">
-            <label>日期</label>
-            <input id="fDate" type="date" required>
+            <label>演出时间</label>
+            <input id="fDate" required placeholder="如：2026-12-12 20:00">
           </div>
         </div>
         <div class="row2">
@@ -221,6 +243,10 @@
         <div class="field">
           <label>购票链接（可选）</label>
           <input id="fLink" type="url" placeholder="https://...">
+        </div>
+        <div class="field">
+          <label>海报图片地址（可选，解析成功后自动填入）</label>
+          <input id="fPoster" placeholder="https://s2.showstart.com/...jpg">
         </div>
         <div class="field">
           <label>GitHub 访问令牌（用于把演出同步到仓库 data.json；只保存在本机浏览器）</label>
@@ -283,9 +309,9 @@
 
     const SEED = {
       events: [
-        { id: "evt-001", title: "摇滚之夜 LIVEHOUSE", city: "济南", date: "2026-12-12", venue: "济南 Caper Livehouse", price: "¥120–180", category: "LIVEHOUSE", link: "" },
-        { id: "evt-002", title: "城市音乐节", city: "青岛", date: "2026-12-20", venue: "青岛金沙滩音乐广场", price: "¥280–480", category: "音乐节", link: "" },
-        { id: "evt-003", title: "乐队巡演临沂站", city: "临沂", date: "2026-12-28", venue: "临沂橙 Livehouse", price: "¥90–150", category: "LIVEHOUSE", link: "" }
+        { id: "evt-001", title: "摇滚之夜 LIVEHOUSE", city: "济南", date: "2026-12-12", venue: "济南 Caper Livehouse", price: "¥120–180", category: "LIVEHOUSE", link: "", poster: "" },
+        { id: "evt-002", title: "城市音乐节", city: "青岛", date: "2026-12-20", venue: "青岛金沙滩音乐广场", price: "¥280–480", category: "音乐节", link: "", poster: "" },
+        { id: "evt-003", title: "乐队巡演临沂站", city: "临沂", date: "2026-12-28", venue: "临沂橙 Livehouse", price: "¥90–150", category: "LIVEHOUSE", link: "", poster: "" }
       ]
     };
 
@@ -327,6 +353,7 @@
       }
       grid.innerHTML = list.map(ev => `
         <article class="card">
+          ${ev.poster ? `<img class="card-poster" src="${esc(ev.poster)}" alt="${esc(ev.title)}" loading="lazy">` : `<div class="card-poster ph">LIVEHOUSE · 音乐节</div>`}
           <div class="card-top">
             <span class="tag">${esc(ev.category || "演出")}</span>
             <span class="city">${currentTab === "other" ? "城市 · <b>" + esc(ev.city) + "</b>" : esc(ev.city)}</span>
@@ -456,6 +483,68 @@
       if (!putRes.ok) throw new Error("提交失败（检查令牌 Contents 写入权限）");
     }
 
+    // ===== 秀动链接解析 =====
+    function ssId(url) {
+      const m = String(url || "").match(/\/event\/(\d+)/);
+      return m ? m[1] : null;
+    }
+    const SS_PROXIES = [
+      u => u,
+      u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+      u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
+      u => "https://corsproxy.io/?url=" + encodeURIComponent(u)
+    ];
+    function ssPick(html, re) {
+      const m = html.match(re);
+      return m ? m[1].replace(/\\u002F/g, "/").replace(/&amp;/g, "&").trim() : "";
+    }
+    function parseSsHtml(html, id) {
+      return {
+        title: ssPick(html, /detail:\{title:"([^"]*)"/),
+        poster: ssPick(html, /poster:"(https:[^"]*)"/),
+        date: ssPick(html, /showTime:"([^"]*)"/),
+        city: ssPick(html, /cityName:"([^"]*)"/),
+        venue: ssPick(html, /site:\{userType:\d+,id:\d+,name:"([^"]*)"/),
+        styles: ssPick(html, /styles:"([^"]*)"/),
+        link: `https://www.showstart.com/event/${id}`
+      };
+    }
+    async function fetchSs(target) {
+      let lastErr = null;
+      for (const build of SS_PROXIES) {
+        try {
+          const r = await fetch(build(target), { cache: "no-store" });
+          if (!r.ok) continue;
+          const t = await r.text();
+          if (t && t.includes("showstart")) return t;
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("无法读取秀动页面");
+    }
+    $("parseBtn").addEventListener("click", async () => {
+      const id = ssId($("fShowstart").value);
+      if (!id) { setStatus("链接里没有找到演出 ID（应为 showstart.com/event/数字）", false); return; }
+      setStatus("正在解析秀动页面…");
+      try {
+        const html = await fetchSs(`https://www.showstart.com/event/${id}`);
+        const d = parseSsHtml(html, id);
+        if (!d.title) throw new Error("页面里未解析到演出信息");
+        $("fTitle").value = d.title;
+        $("fCity").value = d.city;
+        $("fVenue").value = d.venue;
+        $("fDate").value = d.date;
+        $("fLink").value = d.link;
+        $("fPoster").value = d.poster;
+        $("fCategory").value = (d.styles === "音乐节" ? "音乐节" : "LIVEHOUSE");
+        $("posterPreview").innerHTML = d.poster
+          ? `<img src="${esc(d.poster)}" alt="海报" loading="lazy">`
+          : '<span class="ph">未取到海报，可手动粘贴图片地址</span>';
+        setStatus("解析完成，请核对信息后保存", true);
+      } catch (err) {
+        setStatus("解析失败：" + err.message + "；可手动填写各字段", false);
+      }
+    });
+
     $("eventForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const ev = {
@@ -466,7 +555,8 @@
         venue: $("fVenue").value.trim(),
         price: $("fPrice").value.trim(),
         category: $("fCategory").value.trim(),
-        link: $("fLink").value.trim()
+        link: $("fLink").value.trim(),
+        poster: $("fPoster").value.trim()
       };
       if (!ev.title || !ev.city || !ev.date || !ev.venue) {
         setStatus("请填写名称、城市、日期、场馆", false);
@@ -480,6 +570,7 @@
         await commitToGitHub(payload);
         setStatus("已保存并同步到仓库 data.json", true);
         e.target.reset();
+        $("posterPreview").innerHTML = '<span class="ph">解析成功后在此显示海报</span>';
         refreshAdminUI();
       } catch (err) {
         downloadJson(payload);
